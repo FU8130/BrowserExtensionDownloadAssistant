@@ -1,91 +1,113 @@
-# 浏览器扩展下载助手
+# 浏览器扩展商店下载助手
 
-**Browser Extension Download Assistant**
+**Browser Extension Store Downloader**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](./LICENSE)
-[![GitHub stars](https://img.shields.io/github/stars/FU8130/BrowserExtensionDownloadAssistant?style=social)](https://github.com/FU8130/BrowserExtensionDownloadAssistant)
 
-> 在非官方浏览器中，从 Edge、Chrome、Opera、Firefox 扩展商店直接下载扩展安装包（CRX / ZIP / XPI）。
+> 在非官方浏览器中，从 Edge、Chrome、Opera、Firefox 扩展商店直接下载安装包（CRX / ZIP / XPI）。
 
 ---
 
 ## 简介
 
-**浏览器扩展下载助手** 是一个用于下载浏览器扩展商店安装包的脚本工具。它可以帮助你在非官方浏览器环境中，从主流扩展商店获取扩展安装包，方便离线安装、备份、审计和学习研究。
+**浏览器扩展商店下载助手** 是一个用户脚本（UserScript），用于在非官方浏览器环境中，从主流扩展商店详情页直接下载扩展安装包，方便离线安装、备份、审计和学习研究。
 
-项目核心逻辑位于 [`main.js`](./main.js)，无复杂构建依赖，使用 MIT License 开源。
+本仓库为脚本原始仓库，核心源码为 `main.js`，版本 `3.4.0`，作者 **HISIN（FU8130）**，采用 MIT License 开源。
+
+- 项目仓库：https://github.com/FU8130/BrowserExtensionDownloadAssistant
+- Greasy Fork 发布页：https://greasyfork.org/scripts/590562
 
 ## 功能特性
 
-- 支持从多个浏览器扩展商店下载安装包
-- 支持常见扩展包格式：`CRX`、`ZIP`、`XPI`
-- 适用于非官方浏览器环境
-- 纯 JavaScript 实现，核心文件为 `main.js`
-- 轻量、无构建步骤，便于修改和二次开发
-- MIT 开源许可
+- 支持从 Chrome、Edge、Firefox、Opera 扩展商店下载安装包
+- 页面右下角自动显示悬浮下载按钮
+- 支持油猴菜单命令下载当前页面扩展
+- 谷歌 / Edge 商店支持输入 32 位扩展 ID 下载
+- 支持 CRX → ZIP 转换（剥离 CRX 文件头）
+- 下载失败自动重试，仍失败则打开下载地址兜底
+- 支持 SPA 站点内跳转，无需刷新即可更新悬浮按钮
+- 纯 JavaScript 用户脚本，无构建步骤，便于修改和二次开发
 
 ## 支持的商店与格式
 
-| 扩展商店 | 输出格式 |
-| --- | --- |
-| Chrome Web Store | CRX |
-| Microsoft Edge Add-ons | CRX |
-| Opera Add-ons | CRX / ZIP（以商店实际提供为准） |
-| Firefox Add-ons | XPI |
+| 扩展商店 | 页面匹配 | 输出格式 |
+| --- | --- | --- |
+| Chrome Web Store | `chromewebstore.google.com/detail/*`、`chrome.google.com/webstore/*` | CRX，可转 ZIP |
+| Microsoft Edge Add-ons | `microsoftedge.microsoft.com/addons/*` | CRX，可转 ZIP |
+| Firefox Add-ons (AMO) | `addons.mozilla.org/*` | XPI |
+| Opera Add-ons | `addons.opera.com/*` | 默认保存为 CRX，实际以商店返回内容为准 |
 
-> 实际输出格式可能因商店页面、扩展类型和浏览器策略而有所不同。
+> Firefox / Opera 使用扩展 slug，不是 32 位扩展 ID；输入 ID 下载仅支持谷歌商店和 Edge 商店。
 
-## 安装与运行
+## 安装
 
-当前仓库核心文件为 `main.js`。你可以根据实际运行环境选择以下方式之一。
+本脚本依赖 `GM_xmlhttpRequest` 和 `GM_registerMenuCommand`，**必须通过用户脚本管理器运行**，不能直接在浏览器控制台运行。
 
-### 方式一：用户脚本管理器
+### 推荐：通过用户脚本管理器安装
 
-如果 `main.js` 已适配用户脚本管理器，可使用 Tampermonkey、Violentmonkey 等工具：
+1. 安装 [Tampermonkey](https://www.tampermonkey.net/) 或 [Violentmonkey](https://violentmonkey.github.io/)。
+2. 选择一种方式安装脚本：
+   - 从 Greasy Fork 发布页安装：https://greasyfork.org/scripts/590562
+   - 或在本仓库将 `main.js` 的内容粘贴到用户脚本管理器中并保存。
+3. 确认脚本已启用。
+4. 打开支持的扩展商店详情页，右下角会出现下载面板。
 
-1. 安装 Tampermonkey 或 Violentmonkey。
-2. 新建一个用户脚本。
-3. 将 `main.js` 的内容粘贴到脚本编辑器中。
-4. 保存并启用脚本。
-5. 打开目标扩展商店详情页，按脚本提示使用。
+> 如果手动粘贴 `main.js`，脚本头部带有 Greasy Fork 的 `@downloadURL` / `@updateURL`，用户脚本管理器会按发布页检查更新。如需固定使用本仓库版本，可自行修改这两行。
 
-### 方式二：浏览器开发者工具
+## 使用
 
-也可以直接在扩展商店详情页运行脚本：
+### 悬浮按钮
 
-1. 打开目标扩展的商店详情页。
-2. 按 `F12` 打开开发者工具，切换到 Console。
-3. 将 `main.js` 的内容粘贴到控制台并运行。
-4. 根据脚本输出或提示完成下载。
-5. 在浏览器下载目录中查看安装包。
+打开扩展商店详情页后，页面右下角会出现面板：
 
-> 部分浏览器会限制向控制台粘贴代码，可能需要按页面提示输入允许粘贴的指令。具体交互以 `main.js` 的实际实现为准。
+- **下载 CRX / XPI**：直接保存安装包
+- **下载 ZIP**：对 CRX 做转换后保存 ZIP（Firefox 页面不显示此按钮）
 
-## 使用步骤
+### 油猴菜单
 
-1. 打开 Chrome、Edge、Opera 或 Firefox 扩展商店中的目标扩展详情页。
-2. 运行 `main.js`。
-3. 等待脚本解析并触发下载。
-4. 在下载目录中检查生成的 `CRX`、`ZIP` 或 `XPI` 文件。
-5. 根据需要用于离线安装、备份或审计。
+点击浏览器工具栏中的 Tampermonkey / Violentmonkey 图标，可使用：
+
+- `⬇ 下载当前页面扩展 (CRX/XPI)`
+- `📦 下载当前页面扩展 (ZIP)`
+- `⬇ 输入扩展 ID 下载 (谷歌/Edge)`
+
+### 输入扩展 ID 下载
+
+仅支持谷歌商店和 Edge 商店。扩展 ID 为 32 位字母（a–p），例如：
+
+`abcdefghijklmnopabcdefghijklmnop`
+
+## 权限说明
+
+脚本通过 `GM_xmlhttpRequest` 跨域请求以下域名：
+
+- `edge.microsoft.com`
+- `msedgeextensions.f.tlu.dl.delivery.mp.microsoft.com`
+- `clients2.google.com`
+- `clients2.googleusercontent.com`
+- `storage.googleapis.com`
+- `addons.mozilla.org`
+- `addons.opera.com`
+
+下载过程中若发生重定向到其他主机，可能需要补充 `@connect` 规则。
 
 ## 项目结构
 
-```text
-.
-├── main.js      # 核心脚本
-├── LICENSE      # MIT 许可证
-└── README.md    # 项目说明
-```
+- `main.js`：用户脚本源码
+- `LICENSE`：MIT 许可证
+- `README.md`：项目说明
 
 ## 开发
 
-```bash
-git clone https://github.com/FU8130/BrowserExtensionDownloadAssistant.git
-cd BrowserExtensionDownloadAssistant
-```
+克隆仓库：
 
-修改 `main.js` 后，在目标扩展商店页面进行测试即可。项目当前没有额外构建流程。
+`git clone https://github.com/FU8130/BrowserExtensionDownloadAssistant.git`
+
+进入目录：
+
+`cd BrowserExtensionDownloadAssistant`
+
+修改 `main.js` 后，在 Tampermonkey / Violentmonkey 中更新脚本，并到目标商店详情页测试。项目当前没有额外构建流程。
 
 ## 免责声明
 
@@ -105,4 +127,4 @@ cd BrowserExtensionDownloadAssistant
 
 ## License
 
-本项目采用 [MIT License](./LICENSE) 开源。
+本项目采用 [MIT License](./LICENSE) 开源。作者：**HISIN（FU8130）**。
