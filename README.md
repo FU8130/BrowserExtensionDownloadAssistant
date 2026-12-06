@@ -41,14 +41,14 @@
 
 ## 安装
 
-本脚本依赖 `GM_xmlhttpRequest` 和 `GM_registerMenuCommand`，**必须通过用户脚本管理器运行**，不能直接在浏览器控制台运行。
+本脚本依赖 `GM_xmlhttpRequest` 和 `GM_registerMenuCommand`，必须通过用户脚本管理器运行。
 
-### 推荐：通过用户脚本管理器安装
+### 通过用户脚本管理器安装
 
 1. 安装 [Tampermonkey](https://www.tampermonkey.net/) 或 [Violentmonkey](https://violentmonkey.github.io/)。
-2. 选择一种方式安装脚本：
+2. 安装脚本：
    - 从 Greasy Fork 发布页安装：https://greasyfork.org/scripts/590562
-   - 或在本仓库将 `main.js` 的内容粘贴到用户脚本管理器中并保存。
+   - 或在用户脚本管理器中新建脚本，将 `main.js` 的内容粘贴进去并保存。
 3. 确认脚本已启用。
 4. 打开支持的扩展商店详情页，右下角会出现下载面板。
 
